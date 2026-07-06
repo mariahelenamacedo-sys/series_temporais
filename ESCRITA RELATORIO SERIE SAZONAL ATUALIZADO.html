@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Maria Helena Ramos de Macedo">
+
+<title>ANÁLISE DE SÉRIES TEMPORAIS DA PRODUÇÃO DE CERVEJA NA AUSTRÁLIA</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="ESCRITA RELATORIO SERIE SAZONAL ATUALIZADO_files/libs/clipboard/clipboard.min.js"></script>
+<script src="ESCRITA RELATORIO SERIE SAZONAL ATUALIZADO_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="ESCRITA RELATORIO SERIE SAZONAL ATUALIZADO_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="ESCRITA RELATORIO SERIE SAZONAL ATUALIZADO_files/libs/quarto-html/popper.min.js"></script>
+<script src="ESCRITA RELATORIO SERIE SAZONAL ATUALIZADO_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="ESCRITA RELATORIO SERIE SAZONAL ATUALIZADO_files/libs/quarto-html/anchor.min.js"></script>
+<link href="ESCRITA RELATORIO SERIE SAZONAL ATUALIZADO_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="ESCRITA RELATORIO SERIE SAZONAL ATUALIZADO_files/libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="ESCRITA RELATORIO SERIE SAZONAL ATUALIZADO_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="ESCRITA RELATORIO SERIE SAZONAL ATUALIZADO_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="ESCRITA RELATORIO SERIE SAZONAL ATUALIZADO_files/libs/bootstrap/bootstrap-efbb37e9afcc02144ebbc7afd12a776f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#objetivos" id="toc-objetivos" class="nav-link active" data-scroll-target="#objetivos"><span class="header-section-number">1</span> OBJETIVOS</a>
+  <ul class="collapse">
+  <li><a href="#objetivo-geral" id="toc-objetivo-geral" class="nav-link" data-scroll-target="#objetivo-geral"><span class="header-section-number">1.1</span> Objetivo Geral</a></li>
+  <li><a href="#objetivos-específicos" id="toc-objetivos-específicos" class="nav-link" data-scroll-target="#objetivos-específicos"><span class="header-section-number">1.2</span> Objetivos Específicos</a></li>
+  </ul></li>
+  <li><a href="#contextualização-do-problema" id="toc-contextualização-do-problema" class="nav-link" data-scroll-target="#contextualização-do-problema"><span class="header-section-number">2</span> CONTEXTUALIZAÇÃO DO PROBLEMA</a></li>
+  <li><a href="#metodologia" id="toc-metodologia" class="nav-link" data-scroll-target="#metodologia"><span class="header-section-number">3</span> METODOLOGIA</a>
+  <ul class="collapse">
+  <li><a href="#etapas-metodológicas" id="toc-etapas-metodológicas" class="nav-link" data-scroll-target="#etapas-metodológicas"><span class="header-section-number">3.0.1</span> Etapas metodológicas:</a></li>
+  </ul></li>
+  <li><a href="#análise-exploratória" id="toc-análise-exploratória" class="nav-link" data-scroll-target="#análise-exploratória"><span class="header-section-number">4</span> ANÁLISE EXPLORATÓRIA</a>
+  <ul class="collapse">
+  <li><a href="#série-temporal" id="toc-série-temporal" class="nav-link" data-scroll-target="#série-temporal"><span class="header-section-number">4.1</span> Série temporal</a></li>
+  </ul></li>
+  <li><a href="#histograma" id="toc-histograma" class="nav-link" data-scroll-target="#histograma"><span class="header-section-number">5</span> Histograma ~</a></li>
+  <li><a href="#boxplot" id="toc-boxplot" class="nav-link" data-scroll-target="#boxplot"><span class="header-section-number">6</span> Boxplot</a></li>
+  <li><a href="#acf-e-pacf" id="toc-acf-e-pacf" class="nav-link" data-scroll-target="#acf-e-pacf"><span class="header-section-number">7</span> ACF e PACF</a></li>
+  <li><a href="#decomposição-stl" id="toc-decomposição-stl" class="nav-link" data-scroll-target="#decomposição-stl"><span class="header-section-number">8</span> Decomposição STL</a></li>
+  <li><a href="#divisão-treino-e-teste" id="toc-divisão-treino-e-teste" class="nav-link" data-scroll-target="#divisão-treino-e-teste"><span class="header-section-number">9</span> Divisão treino e teste</a></li>
+  <li><a href="#modelos-ets-suavização-exponencial" id="toc-modelos-ets-suavização-exponencial" class="nav-link" data-scroll-target="#modelos-ets-suavização-exponencial"><span class="header-section-number">10</span> Modelos ETS (Suavização Exponencial)</a></li>
+  <li><a href="#previsão" id="toc-previsão" class="nav-link" data-scroll-target="#previsão"><span class="header-section-number">11</span> Previsão</a></li>
+  <li><a href="#métricas-de-avaliação" id="toc-métricas-de-avaliação" class="nav-link" data-scroll-target="#métricas-de-avaliação"><span class="header-section-number">12</span> Métricas de avaliação</a></li>
+  <li><a href="#comparação-dos-modelos" id="toc-comparação-dos-modelos" class="nav-link" data-scroll-target="#comparação-dos-modelos"><span class="header-section-number">13</span> Comparação dos modelos</a></li>
+  <li><a href="#previsões-por-modelo" id="toc-previsões-por-modelo" class="nav-link" data-scroll-target="#previsões-por-modelo"><span class="header-section-number">14</span> Previsões por modelo</a></li>
+  <li><a href="#melhor-modelo" id="toc-melhor-modelo" class="nav-link" data-scroll-target="#melhor-modelo"><span class="header-section-number">15</span> Melhor modelo</a></li>
+  <li><a href="#análise-dos-resíduos" id="toc-análise-dos-resíduos" class="nav-link" data-scroll-target="#análise-dos-resíduos"><span class="header-section-number">16</span> Análise dos resíduos</a></li>
+  <li><a href="#previsão-final" id="toc-previsão-final" class="nav-link" data-scroll-target="#previsão-final"><span class="header-section-number">17</span> Previsão final</a></li>
+  <li><a href="#conclusão" id="toc-conclusão" class="nav-link" data-scroll-target="#conclusão"><span class="header-section-number">18</span> CONCLUSÃO</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="ESCRITA-RELATORIO-SERIE-SAZONAL-ATUALIZADO.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li><li><a href="ESCRITA RELATORIO SERIE SAZONAL ATUALIZADO.docx"><i class="bi bi-file-word"></i>MS Word</a></li></ul></div></nav>
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">ANÁLISE DE SÉRIES TEMPORAIS DA PRODUÇÃO DE CERVEJA NA AUSTRÁLIA</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Maria Helena Ramos de Macedo </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>UEPB - UNIVERSIDADE ESTATUAL DA PARAIBA</p>
+<p>CCT- CENTRO DE CIÊNCIAS E TECNOLOGIA</p>
+<p>DE – DEPARTAMENTO DE ESTATÍSTICA</p>
+<p>CURSO – BACHARELADO EM ESTATÍSTICA</p>
+<p>COMPONENTE CURRICULAR – ANÁLISE DE SÉRIES TEMPORAIS</p>
+<p>PROFESSOR – PEDRO MONTEIRO DE ALMÉIDA JÚNIOR</p>
+<p>ALUNA – MARIA HELENA RAMOS DE MACEDO</p>
+<p>Relatorio: ANÁLISE DE SÉRIES TEMPORAIS DA PRODUÇÃO DE CERVEJA NA AUSTRÁLIA.</p>
+<p>CAMPINA GRANDE – PB JUNHO 2026 ## INTRODUÇÃO</p>
+<p>O estudo de séries temporais constitui uma das principais áreas da estatística aplicada, sendo amplamente utilizado para análise de fenômenos que variam ao longo do tempo. Entre esses fenômenos, destacam-se as séries econômicas e industriais, como produção, consumo e demanda, que apresentam padrões estruturais importantes, como tendência, sazonalidade e ciclos.</p>
+<p>Neste trabalho, é realizada uma análise da série temporal referente à produção trimestral de cerveja na Austrália, disponível no conjunto de dados <code>aus_production</code>, amplamente utilizado na literatura de séries temporais.</p>
+<p>O objetivo central é compreender o comportamento histórico da produção, identificar padrões estruturais e aplicar modelos de suavização exponencial (ETS) para fins de previsão. A partir disso, busca-se avaliar qual modelo apresenta melhor desempenho preditivo, com base em métricas estatísticas de erro.</p>
+<section id="objetivos" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> OBJETIVOS</h1>
+<section id="objetivo-geral" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="objetivo-geral"><span class="header-section-number">1.1</span> Objetivo Geral</h2>
+<p>Analisar o comportamento da série temporal da produção de cerveja na Austrália, utilizando técnicas estatísticas de séries temporais e modelos de suavização exponencial.</p>
+</section>
+<section id="objetivos-específicos" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="objetivos-específicos"><span class="header-section-number">1.2</span> Objetivos Específicos</h2>
+<ul>
+<li><p>Caracterizar a estrutura da série temporal (tendência e sazonalidade);</p></li>
+<li><p>Realizar análise exploratória dos dados;</p></li>
+<li><p>Aplicar técnicas de decomposição da série;</p></li>
+<li><p>Ajustar modelos ETS (SES, Holt e Holt-Winters);</p></li>
+<li><p>Comparar o desempenho dos modelos por métricas de acurácia;</p></li>
+<li><p>Realizar previsões e interpretar os resultados obtidos.</p></li>
+</ul>
+</section>
+</section>
+<section id="contextualização-do-problema" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> CONTEXTUALIZAÇÃO DO PROBLEMA</h1>
+<p>A produção de bens industriais, como a cerveja, apresenta comportamento fortemente influenciado por fatores sazonais, como clima, festividades e variações de consumo ao longo do ano. Dessa forma, compreender sua dinâmica temporal é essencial para planejamento produtivo e controle de estoque.</p>
+<p>Neste contexto, a utilização de modelos de séries temporais permite não apenas descrever o comportamento histórico da produção, mas também gerar previsões confiáveis que auxiliam na tomada de decisão.</p>
+</section>
+<section id="metodologia" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> METODOLOGIA</h1>
+<p>Os dados utilizados pertencem ao conjunto <code>aus_production</code>, disponível no pacote <strong>fpp3</strong> no software R.</p>
+<p>A análise foi realizada com os seguintes pacotes:</p>
+<ul>
+<li><p>fpp3</p></li>
+<li><p>tidyverse</p></li>
+<li><p>feasts</p></li>
+<li><p>fable</p></li>
+<li><p>gridExtra</p></li>
+<li><p>ggplot2</p></li>
+</ul>
+<section id="etapas-metodológicas" class="level3" data-number="3.0.1">
+<h3 data-number="3.0.1" class="anchored" data-anchor-id="etapas-metodológicas"><span class="header-section-number">3.0.1</span> Etapas metodológicas:</h3>
+<ol type="1">
+<li><p>Tratamento e seleção dos dados;</p></li>
+<li><p>Visualização da série temporal;</p></li>
+<li><p>Análise exploratória (histograma, boxplot, ACF e PACF);</p></li>
+<li><p>Decomposição STL;</p></li>
+<li><p>Divisão em treino e teste;</p></li>
+<li><p>Ajuste de modelos ETS;</p></li>
+<li><p>Avaliação por métricas (RMSE, MAE, MAPE);</p></li>
+<li><p>Previsão e validação do modelo final.</p></li>
+</ol>
+</section>
+</section>
+<section id="análise-exploratória" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> ANÁLISE EXPLORATÓRIA</h1>
+<section id="série-temporal" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="série-temporal"><span class="header-section-number">4.1</span> Série temporal</h2>
+<p>A série da produção de cerveja apresenta um comportamento típico de séries industriais trimestrais, com <strong>forte presença de sazonalidade</strong> e leve tendência de variação ao longo do tempo.</p>
+<p>Observa-se que a produção aumenta e diminui de forma regular em determinados períodos do ano, indicando influência de fatores sazonais relacionados ao consumo.</p>
+<p>A visualização inicial da série temporal permite observar o comportamento da produção de cerveja ao longo do tempo.</p>
+<p>Verifica-se a presença de um padrão fortemente sazonal, com oscilações regulares ao longo dos trimestres, além de uma tendência leve de variação ao longo do período. Esse comportamento indica que a série não é estacionária, pois apresenta mudanças sistemáticas de nível e variação ao longo do tempo.</p>
+</section>
+</section>
+<section id="histograma" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Histograma ~</h1>
+<p>O histograma da variável Beer permite analisar a distribuição dos valores observados ao longo do período.</p>
+<p>Observa-se que a distribuição não é perfeitamente simétrica, apresentando concentração em determinados intervalos de produção. Isso ocorre devido à influência da sazonalidade, que gera padrões repetitivos de aumento e redução na produção ao longo dos anos.</p>
+</section>
+<section id="boxplot" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> Boxplot</h1>
+<p>O boxplot por trimestre permite avaliar a existência de sazonalidade mais claramente.</p>
+<p>Os resultados indicam que há diferenças entre os trimestres, sugerindo que a produção de cerveja varia de acordo com o período do ano. Isso evidencia um forte componente sazonal na série, com padrões que se repetem ao longo dos anos.</p>
+</section>
+<section id="acf-e-pacf" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> ACF e PACF</h1>
+<p>A função de autocorrelação (ACF) mostra a dependência entre observações ao longo do tempo. Os resultados indicam autocorrelações significativas em várias defasagens, confirmando a presença de estrutura temporal na série.</p>
+<p>A função de autocorrelação parcial (PACF) indica que parte dessa dependência pode ser explicada por poucos lags iniciais, reforçando a presença de componentes de tendência e sazonalidade.</p>
+</section>
+<section id="decomposição-stl" class="level1" data-number="8">
+<h1 data-number="8"><span class="header-section-number">8</span> Decomposição STL</h1>
+<p>A decomposição STL separa a série em três componentes:</p>
+<p>Tendência</p>
+<p>Sazonalidade</p>
+<p>Resíduo (ruído)</p>
+<p>Os resultados mostram que a série possui um componente sazonal bem definido e recorrente, enquanto a tendência é mais suave. O componente residual representa variações aleatórias não explicadas pelo modelo.</p>
+<p>Essa etapa confirma a estrutura típica de séries econômicas com sazonalidade forte.</p>
+</section>
+<section id="divisão-treino-e-teste" class="level1" data-number="9">
+<h1 data-number="9"><span class="header-section-number">9</span> Divisão treino e teste</h1>
+<p>A série foi dividida em dois conjuntos:</p>
+<p>Treino: utilizado para ajuste dos modelos (até 2007 Q4) -&gt; Treino ≈ 96%</p>
+<p>Teste: utilizado para avaliação da previsão (a partir de 2008 Q1) -&gt; Teste ≈ 4%</p>
+<p>Essa divisão permite avaliar a capacidade de generalização dos modelos, simulando previsões reais.</p>
+</section>
+<section id="modelos-ets-suavização-exponencial" class="level1" data-number="10">
+<h1 data-number="10"><span class="header-section-number">10</span> Modelos ETS (Suavização Exponencial)</h1>
+<p>Foram ajustados quatro modelos de suavização exponencial:</p>
+<p>SES: indicado para séries sem tendência e sazonalidade Holt: incorpora tendência linear Holt-Winters aditivo: inclui sazonalidade constante Holt-Winters multiplicativo: sazonalidade proporcional ao nível da série</p>
+<p>Esses modelos são adequados para séries temporais com estrutura de tendência e sazonalidade, como a produção de cerveja.</p>
+</section>
+<section id="previsão" class="level1" data-number="11">
+<h1 data-number="11"><span class="header-section-number">11</span> Previsão</h1>
+<p>Os modelos foram utilizados para gerar previsões no conjunto de teste.</p>
+<p>O gráfico de previsão mostra que os modelos conseguem acompanhar o comportamento da série, especialmente o padrão sazonal. A comparação entre valores reais e previstos permite avaliar visualmente a qualidade do ajuste.``.</p>
+</section>
+<section id="métricas-de-avaliação" class="level1" data-number="12">
+<h1 data-number="12"><span class="header-section-number">12</span> Métricas de avaliação</h1>
+<p>As métricas utilizadas foram:</p>
+<p>RMSE: erro quadrático médio MAE: erro absoluto médio MAPE: erro percentual médio ME: erro médio</p>
+<p>Os modelos foram ordenados com base no RMSE, permitindo identificar o modelo com melhor desempenho preditivo.</p>
+</section>
+<section id="comparação-dos-modelos" class="level1" data-number="13">
+<h1 data-number="13"><span class="header-section-number">13</span> Comparação dos modelos</h1>
+<p>O gráfico de barras do RMSE mostra claramente a diferença de desempenho entre os modelos.</p>
+<p>Modelos que incorporam sazonalidade (Holt-Winters) tendem a apresentar menor erro, indicando melhor adequação à estrutura da série.</p>
+</section>
+<section id="previsões-por-modelo" class="level1" data-number="14">
+<h1 data-number="14"><span class="header-section-number">14</span> Previsões por modelo</h1>
+<p>O gráfico facetado permite comparar visualmente as previsões de cada modelo.</p>
+<p>Essa abordagem facilita a identificação do modelo mais consistente em relação ao comportamento real da série.</p>
+</section>
+<section id="melhor-modelo" class="level1" data-number="15">
+<h1 data-number="15"><span class="header-section-number">15</span> Melhor modelo</h1>
+<p>O melhor modelo é selecionado com base na menor métrica de RMSE.</p>
+<p>Esse modelo é considerado o mais adequado para representar a dinâmica da série e gerar previsões confiáveis.</p>
+</section>
+<section id="análise-dos-resíduos" class="level1" data-number="16">
+<h1 data-number="16"><span class="header-section-number">16</span> Análise dos resíduos</h1>
+<p>A análise dos resíduos é essencial para validar o modelo.</p>
+<p>O gráfico gg_tsresiduals() avalia:</p>
+<p>Resíduos ao longo do tempo (devem ser aleatórios) ACF dos resíduos (sem autocorrelação significativa) Distribuição dos resíduos (aproximadamente normal)</p>
+<p>Quando os resíduos não apresentam padrões, isso indica que o modelo capturou bem a estrutura da série.</p>
+</section>
+<section id="previsão-final" class="level1" data-number="17">
+<h1 data-number="17"><span class="header-section-number">17</span> Previsão final</h1>
+<p>O modelo final (Holt-Winters multiplicativo) é utilizado para gerar previsões.</p>
+<p>O gráfico final mostra que as previsões seguem o comportamento histórico da série, preservando tendência e sazonalidade.</p>
+<p>Isso indica que o modelo é adequado para representar a dinâmica da produção de cerveja ao longo do tempo.</p>
+</section>
+<section id="conclusão" class="level1" data-number="18">
+<h1 data-number="18"><span class="header-section-number">18</span> CONCLUSÃO</h1>
+<p>Conclui-se que a série de produção de cerveja apresenta forte componente sazonal e comportamento não estacionário. Os modelos de suavização exponencial, especialmente o Holt-Winters multiplicativo, demonstraram bom desempenho na modelagem e previsão da série.</p>
+<p>A análise dos resíduos confirmou a adequação do modelo, indicando ausência de padrões sistemáticos não explicados. Dessa forma, o modelo selecionado é apropriado para capturar a dinâmica da série e gerar previsões consistentes.</p>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

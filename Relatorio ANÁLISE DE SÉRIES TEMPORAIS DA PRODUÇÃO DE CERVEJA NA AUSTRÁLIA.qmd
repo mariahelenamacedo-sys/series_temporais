@@ -1,0 +1,421 @@
+---
+title: "ANÁLISE DE SÉRIES TEMPORAIS DA PRODUÇÃO DE CERVEJA NA AUSTRÁLIA"
+author: "Maria Helena Ramos de Macedo"
+format:
+  html:
+    toc: true
+    number-sections: true
+  pdf: default
+  docx: default
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+UEPB - UNIVERSIDADE ESTATUAL DA PARAIBA
+
+CCT- CENTRO DE CIÊNCIAS E TECNOLOGIA
+
+DE – DEPARTAMENTO DE ESTATÍSTICA
+
+CURSO – BACHARELADO EM ESTATÍSTICA
+
+COMPONENTE CURRICULAR – ANÁLISE DE SÉRIES TEMPORAIS
+
+PROFESSOR – PEDRO MONTEIRO DE ALMÉIDA JÚNIOR
+
+ALUNA – MARIA HELENA RAMOS DE MACEDO
+
+Relatorio: ANÁLISE DE SÉRIES TEMPORAIS DA PRODUÇÃO DE CERVEJA NA AUSTRÁLIA.
+
+CAMPINA GRANDE – PB JUNHO 2026 \## INTRODUÇÃO
+
+O estudo de séries temporais constitui uma das principais áreas da estatística aplicada, sendo amplamente utilizado para análise de fenômenos que variam ao longo do tempo. Entre esses fenômenos, destacam-se as séries econômicas e industriais, como produção, consumo e demanda, que apresentam padrões estruturais importantes, como tendência, sazonalidade e ciclos.
+
+Neste trabalho, é realizada uma análise da série temporal referente à produção trimestral de cerveja na Austrália, disponível no conjunto de dados `aus_production`, amplamente utilizado na literatura de séries temporais.
+
+O objetivo central é compreender o comportamento histórico da produção, identificar padrões estruturais e aplicar modelos de suavização exponencial (ETS) para fins de previsão. A partir disso, busca-se avaliar qual modelo apresenta melhor desempenho preditivo, com base em métricas estatísticas de erro.
+
+# OBJETIVOS
+
+## Objetivo Geral
+
+Analisar o comportamento da série temporal da produção de cerveja na Austrália, utilizando técnicas estatísticas de séries temporais e modelos de suavização exponencial.
+
+## Objetivos Específicos
+
+- Caracterizar a estrutura da série temporal (tendência e sazonalidade);
+
+- Realizar análise exploratória dos dados;
+
+- Aplicar técnicas de decomposição da série;
+
+- Ajustar modelos ETS (SES, Holt e Holt-Winters);
+
+- Comparar o desempenho dos modelos por métricas de acurácia;
+
+- Realizar previsões e interpretar os resultados obtidos.
+
+# CONTEXTUALIZAÇÃO DO PROBLEMA
+
+A produção de bens industriais, como a cerveja, apresenta comportamento fortemente influenciado por fatores sazonais, como clima, festividades e variações de consumo ao longo do ano. Dessa forma, compreender sua dinâmica temporal é essencial para planejamento produtivo e controle de estoque.
+
+Neste contexto, a utilização de modelos de séries temporais permite não apenas descrever o comportamento histórico da produção, mas também gerar previsões confiáveis que auxiliam na tomada de decisão.
+
+# METODOLOGIA
+
+Os dados utilizados pertencem ao conjunto `aus_production`, disponível no pacote **fpp3** no software R.
+
+A análise foi realizada com os seguintes pacotes:
+
+- fpp3
+
+- tidyverse
+
+- feasts
+
+- fable
+
+- gridExtra
+
+- ggplot2
+
+### Etapas metodológicas:
+
+1.  Tratamento e seleção dos dados;
+
+2.  Visualização da série temporal;
+
+3.  Análise exploratória (histograma, boxplot, ACF e PACF);
+
+4.  Decomposição STL;
+
+5.  Divisão em treino e teste;
+
+6.  Ajuste de modelos ETS;
+
+7.  Avaliação por métricas (RMSE, MAE, MAPE);
+
+8.  Previsão e validação do modelo final.
+
+# ANÁLISE EXPLORATÓRIA
+
+## Série temporal
+
+A série da produção de cerveja apresenta um comportamento típico de séries industriais trimestrais, com **forte presença de sazonalidade** e leve tendência de variação ao longo do tempo.
+
+Observa-se que a produção aumenta e diminui de forma regular em determinados períodos do ano, indicando influência de fatores sazonais relacionados ao consumo.
+
+```{r}
+#Bibliotecas
+
+
+library(fpp3)
+library(tidyverse)
+library(feasts)
+library(fable)
+library(gridExtra)
+library(ggpubr)
+```
+
+A visualização inicial da série temporal permite observar o comportamento da produção de cerveja ao longo do tempo.
+
+Verifica-se a presença de um padrão fortemente sazonal, com oscilações regulares ao longo dos trimestres, além de uma tendência leve de variação ao longo do período. Esse comportamento indica que a série não é estacionária, pois apresenta mudanças sistemáticas de nível e variação ao longo do tempo.
+
+```{r}
+# =========================
+# 📊 DADOS
+# =========================
+beer <- aus_production %>%
+  select(Quarter, Beer)
+```
+
+```{r}
+# =========================
+# 📈 SÉRIE TEMPORAL
+# =========================
+beer %>%
+  autoplot(Beer) +
+  labs(title = "Produção de Cerveja na Austrália",
+       x = "Ano",
+       y = "Milhões de litros")
+```
+
+# Histograma ~
+
+O histograma da variável Beer permite analisar a distribuição dos valores observados ao longo do período.
+
+Observa-se que a distribuição não é perfeitamente simétrica, apresentando concentração em determinados intervalos de produção. Isso ocorre devido à influência da sazonalidade, que gera padrões repetitivos de aumento e redução na produção ao longo dos anos.
+```{r}
+# =========================
+# 📦 HISTOGRAMA
+# =========================
+ggplot(beer, aes(x = Beer)) +
+  geom_histogram(bins = 20, fill = "steelblue") +
+  labs(title = "Histograma - Produção de Cerveja")
+```
+
+# Boxplot 
+
+O boxplot por trimestre permite avaliar a existência de sazonalidade mais claramente.
+
+Os resultados indicam que há diferenças entre os trimestres, sugerindo que a produção de cerveja varia de acordo com o período do ano. Isso evidencia um forte componente sazonal na série, com padrões que se repetem ao longo dos anos.
+
+```{r}
+# =========================
+# 📦 BOXPLOT SAZONAL
+# =========================
+beer %>%
+  mutate(Trimestre = quarter(Quarter)) %>%
+  ggplot(aes(x = factor(Trimestre), y = Beer)) +
+  geom_boxplot(fill = "orange") +
+  labs(title = "Sazonalidade por trimestre",
+       x = "Trimestre",
+       y = "Produção")
+```
+
+
+# ACF e PACF
+
+A função de autocorrelação (ACF) mostra a dependência entre observações ao longo do tempo. Os resultados indicam autocorrelações significativas em várias defasagens, confirmando a presença de estrutura temporal na série.
+
+A função de autocorrelação parcial (PACF) indica que parte dessa dependência pode ser explicada por poucos lags iniciais, reforçando a presença de componentes de tendência e sazonalidade.
+
+```{r}
+# =========================
+# 📊 ACF E PACF
+# =========================
+acf_plot <- beer %>%
+  ACF(Beer) %>%
+  autoplot() +
+  labs(title = "ACF - Beer")
+
+pacf_plot <- beer %>%
+  PACF(Beer) %>%
+  autoplot() +
+  labs(title = "PACF - Beer")
+
+gridExtra::grid.arrange(acf_plot, pacf_plot, ncol = 2)
+```
+
+# Decomposição STL
+
+A decomposição STL separa a série em três componentes:
+
+Tendência
+
+Sazonalidade
+
+Resíduo (ruído)
+
+Os resultados mostram que a série possui um componente sazonal bem definido e recorrente, enquanto a tendência é mais suave. O componente residual representa variações aleatórias não explicadas pelo modelo.
+
+Essa etapa confirma a estrutura típica de séries econômicas com sazonalidade forte.
+
+```{r}
+# =========================
+# 📉 DECOMPOSIÇÃO STL
+# =========================
+beer %>%
+  model(STL(Beer)) %>%
+  components() %>%
+  autoplot() +
+  labs(title = "Decomposição STL")
+```
+
+# Divisão treino e teste
+
+A série foi dividida em dois conjuntos:
+
+Treino: utilizado para ajuste dos modelos (até 2007 Q4) -> Treino ≈ 96% 
+
+Teste: utilizado para avaliação da previsão (a partir de 2008 Q1) -> Teste ≈ 4% 
+
+Essa divisão permite avaliar a capacidade de generalização dos modelos, simulando previsões reais.
+
+```{r}
+# =========================
+# ✂️ TREINO / TESTE
+# =========================
+train <- beer %>% filter_index(~ "2007 Q4")
+test  <- beer %>% filter_index("2008 Q1" ~ .)
+```
+
+# Modelos ETS (Suavização Exponencial)
+
+Foram ajustados quatro modelos de suavização exponencial:
+
+SES: indicado para séries sem tendência e sazonalidade
+Holt: incorpora tendência linear
+Holt-Winters aditivo: inclui sazonalidade constante
+Holt-Winters multiplicativo: sazonalidade proporcional ao nível da série
+
+Esses modelos são adequados para séries temporais com estrutura de tendência e sazonalidade, como a produção de cerveja.
+
+```{r}
+# =========================
+# 🤖 MODELOS ETS
+# =========================
+fit <- train %>%
+  model(
+    SES      = ETS(Beer ~ error("A") + trend("N") + season("N")),
+    Holt     = ETS(Beer ~ error("A") + trend("A") + season("N")),
+    HW_Add   = ETS(Beer ~ error("A") + trend("A") + season("A")),
+    HW_Mult  = ETS(Beer ~ error("M") + trend("A") + season("M"))
+  )
+```
+
+# Previsão
+
+Os modelos foram utilizados para gerar previsões no conjunto de teste.
+
+O gráfico de previsão mostra que os modelos conseguem acompanhar o comportamento da série, especialmente o padrão sazonal. A comparação entre valores reais e previstos permite avaliar visualmente a qualidade do ajuste.
+
+```{r}
+# =========================
+# 🔮 PREVISÃO
+# =========================
+fc <- fit %>% forecast(h = nrow(test))
+
+fc %>%
+  autoplot(beer, level = NULL) +
+  autolayer(test, Beer, colour = "black") +
+  labs(title = "Previsão - Produção de Cerveja",
+       x = "Tempo",
+       y = "Milhões de litros")
+```
+
+# Métricas de avaliação
+
+As métricas utilizadas foram:
+
+RMSE: erro quadrático médio
+MAE: erro absoluto médio
+MAPE: erro percentual médio
+ME: erro médio
+
+Os modelos foram ordenados com base no RMSE, permitindo identificar o modelo com melhor desempenho preditivo.
+```{r}
+# =========================
+# 📏 TABELA DE MÉTRICAS
+# =========================
+met <- accuracy(fc, test) %>%
+  select(.model, RMSE, MAE, MAPE, ME) %>%
+  arrange(RMSE)
+
+met
+```
+
+# Comparação dos modelos
+
+O gráfico de barras do RMSE mostra claramente a diferença de desempenho entre os modelos.
+
+Modelos que incorporam sazonalidade (Holt-Winters) tendem a apresentar menor erro, indicando melhor adequação à estrutura da série.
+
+```{r}
+# =========================
+# 📊 GRÁFICO RMSE
+# =========================
+met %>%
+  ggplot(aes(x = reorder(.model, RMSE), y = RMSE)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(title = "Comparação dos Modelos - RMSE",
+       x = "Modelo",
+       y = "RMSE")
+```
+
+# Previsões por modelo
+
+O gráfico facetado permite comparar visualmente as previsões de cada modelo.
+
+Essa abordagem facilita a identificação do modelo mais consistente em relação ao comportamento real da série.
+```{r}
+# =========================
+# 📉 PREVISÕES POR MODELO (LADO A LADO)
+# =========================
+fc %>%
+  autoplot(beer, level = NULL) +
+  facet_wrap(~ .model, ncol = 2) +
+  labs(title = "Previsões por modelo ETS",
+       x = "Tempo",
+       y = "Produção")
+```
+
+
+# Melhor modelo
+
+O melhor modelo é selecionado com base na menor métrica de RMSE.
+
+Esse modelo é considerado o mais adequado para representar a dinâmica da série e gerar previsões confiáveis.
+
+
+```{r}
+# =========================
+# 🏆 MELHOR MODELO
+# =========================
+best_model <- met$.model[1]
+
+fc %>%
+  filter(.model == best_model) %>%
+  autoplot(beer) +
+  labs(title = paste("Melhor modelo:", best_model),
+       y = "Produção")
+```
+
+# Análise dos resíduos
+
+A análise dos resíduos é essencial para validar o modelo.
+
+O gráfico gg_tsresiduals() avalia:
+
+Resíduos ao longo do tempo (devem ser aleatórios)
+ACF dos resíduos (sem autocorrelação significativa)
+Distribuição dos resíduos (aproximadamente normal)
+
+Quando os resíduos não apresentam padrões, isso indica que o modelo capturou bem a estrutura da série.
+```{r}
+
+
+beer <- aus_production %>%
+  select(Quarter, Beer) %>%
+  as_tsibble(index = Quarter)
+
+train <- beer %>% filter_index(~ "2007 Q4")
+test  <- beer %>% filter_index("2008 Q1" ~ .)
+
+# Modelo escolhido (exemplo: Holt-Winters multiplicativo)
+beer_fit <- train %>%
+  model(
+    HW_Mult = ETS(Beer ~ error("M") + trend("A") + season("M"))
+  )
+beer_fc <- beer_fit %>% forecast(h = nrow(test))
+beer_fit %>%
+  gg_tsresiduals()
+```
+
+
+# Previsão final
+
+O modelo final (Holt-Winters multiplicativo) é utilizado para gerar previsões.
+
+O gráfico final mostra que as previsões seguem o comportamento histórico da série, preservando tendência e sazonalidade.
+
+Isso indica que o modelo é adequado para representar a dinâmica da produção de cerveja ao longo do tempo.
+
+```{r}
+beer_fc %>%
+  autoplot(beer, level = NULL) +
+  autolayer(test, Beer, colour = "black") +
+  labs(
+    title = "Previsão da Produção de Cerveja - Modelo ETS",
+    x = "Tempo",
+    y = "Milhões de litros"
+  )
+```
+# CONCLUSÃO 
+
+Conclui-se que a série de produção de cerveja apresenta forte componente sazonal e comportamento não estacionário. Os modelos de suavização exponencial, especialmente o Holt-Winters multiplicativo, demonstraram bom desempenho na modelagem e previsão da série.
+
+A análise dos resíduos confirmou a adequação do modelo, indicando ausência de padrões sistemáticos não explicados. Dessa forma, o modelo selecionado é apropriado para capturar a dinâmica da série e gerar previsões consistentes.

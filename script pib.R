@@ -606,7 +606,15 @@ final_fc <- mod_best %>%
 
 final_fc %>%
   autoplot(serie, level = NULL) +
-  labs(
-    title = "Previsão Final do PIB",
-    y = "PIB"
-  )
+  labs
+
+############
+
+boxplot(
+  housing ~ mes,
+  data = dados,
+  col = "lightblue",
+  main = "Sazonalidade Mensal - Housing Starts (HOUSTNSA)",
+  xlab = "Mês",
+  ylab = "Unidades iniciadas"
+)
